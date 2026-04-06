@@ -1,0 +1,25 @@
+# configs/ppo_cartpole.yaml
+# 這份檔案統一管理了訓練期間的「環境」與「演算法」設定。
+# 業界的做法通常是將這些常數抽離程式碼，這樣要作超參數調整 (Hyperparameter Tuning) 時，
+# 直接改 YAML 檔即可，不用進去原始碼裡找。
+
+env:
+  id: "CartPole-v1"          # 環境名稱
+  num_envs: 1              # 同時開幾個環境來收集資料 (平行化訓練使用，初學設 1 即可)
+
+training:
+  total_timesteps: 50000   # 總共要跟環境互動的步數 (Steps)
+  save_freq: 5000          # 每隔多少步檢查一次並存檔
+  output_dir: "./outputs/models" # 模型儲存位置
+  log_dir: "./outputs/logs"      # TensorBoard 紀錄檔儲存位置
+  run_name: "ppo_cartpole_v1" # 這次訓練的實驗名稱
+
+hyperparameters:
+  learning_rate: 0.0003    # 學習率：決定模型權重更新的幅度
+  n_steps: 2048            # 收集多少資料後進行一波權重更新
+  batch_size: 64           # 每次梯度下降使用的樣本數
+  n_epochs: 10             # 每收集一波資料要反覆訓練幾遍
+  gamma: 0.99              # 折扣因子：0 代表只顧眼前，1 代表非常看重長遠回報
+  gae_lambda: 0.95         # GAE 參數：用於平衡優勢函數 (Advantage) 估計的偏差與變異數
+  clip_range: 0.2          # 截斷範圍：確保每次更新策略不會跑太遠 (PPO 的核心精神)
+  ent_coef: 0.0            # 熵係數：鼓勵代理人嘗試不同行為 (Exploration) 的程度
